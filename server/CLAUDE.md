@@ -127,6 +127,16 @@ Both `benco_receipt` and `mouser_bom` reject the whole print job (raise before a
 
 ## Deploying
 
+**The easy path is the installer** (`install.sh` at the repo root, or the curl one-liner below). It creates the venv, installs deps (adding the `tomli` backport automatically on Python < 3.11), copies the server + generic formats + web UI + Excel parser, optionally installs the systemd unit (`--service`), and verifies the engine loads every format. It works locally, or against the Pi over ssh (`--host micro@r-triy`).
+
+```bash
+# On the Pi, base server in one line (public repo, no auth needed):
+curl -fsSL https://raw.githubusercontent.com/bropple/BENCprint/main/pi-setup.sh | bash -s -- --service
+# The private BENCO templates are a second step - see that repo's install-templates.sh.
+```
+
+The manual steps below are the same thing by hand, for when you're changing just a file or two.
+
 **Nothing ever needs deleting on the Pi** — the formats refactor only added files (`formatter_api.py`, `formats_engine.py`, `formats/`); it removed none.
 
 **Check the Pi's Python first.** Reading `formats/*.toml` needs `tomllib`, which is stdlib only from **3.11**. On an older Armbian python3, install the backport — `formats_engine` falls back to it automatically and its import error tells you so:
