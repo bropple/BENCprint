@@ -1,0 +1,28 @@
+type        = "todo"
+label       = "To-Do List"
+order       = 30
+description = "A to-do list: bold section headers (optionally with their own [ ] box), per-section bullet style (dashes, numbering or [ ] checkboxes), and hanging-indent tasks."
+
+# The entry list is structural (headers change the bullet style beneath them,
+# numbering resets per section), so it's drawn in code.
+renderer = "python:todo.py"
+
+[[fields]]
+name    = "title"
+label   = "title"
+kind    = "line"
+default = "To-Do List"
+
+# `todo_items` is the section/task row editor rather than a flat column table:
+# an entry is a task string, or {text, header = true, numbered/checkbox/checklist}.
+[[fields]]
+name     = "items"
+label    = "to-do items"
+kind     = "todo_items"
+required = true
+import   = "todo"
+
+[[fields]]
+name  = "closing"
+label = "closing line"
+kind  = "line"

@@ -1,0 +1,278 @@
+/* Palette lifted verbatim from the desktop app (gui/printer_gui.py) so the web
+   UI reads as the same tool: BG #0c1408, PANEL_BG #182010, FG #cdeab0,
+   ACCENT #78b946, DIM #6f8a5c, entry bg #1f2a15. Monospace throughout. */
+:root {
+  --bg: #0c1408;
+  --panel-bg: #182010;
+  --entry-bg: #1f2a15;
+  --fg: #cdeab0;
+  --accent: #78b946;
+  --accent-hover: #8fce55;
+  --dim: #6f8a5c;
+  --remove-bg: #3a1a1a;
+  --remove-fg: #e0a0a0;
+  --minor-bg: #2a3a1e;
+  --font: "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+/* Background on <html> too, not just <body>: the body only grows to its content
+   height, so on a short page the canvas below it would otherwise show the
+   browser's default. Painting <html> guarantees the green fills the whole
+   viewport; min-height keeps body covering at least a full screen. */
+html, body {
+  height: 100%;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 12px 16px 16px;
+  /* Fill the viewport height and lay children out in a column so the active
+     panel's item list can take ALL the leftover space and scroll internally,
+     keeping the shipping / closing / ORDER TOTAL footer pinned in view. Great
+     on a tall/portrait monitor and with a long imported BOM. */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The active editing panel grows to consume the leftover vertical space; the
+   always-visible controls above it (endpoint, format, send) keep their natural
+   height. Hidden panels are display:none, so only the visible one stretches. */
+#text-panel,
+#receipt-panel,
+#mouser-panel,
+#digikey-panel,
+#todo-panel {
+  flex: 1 1 auto;
+  min-height: 0;          /* let the inner scroll area actually shrink/scroll */
+  display: flex;
+  flex-direction: column;
+}
+
+/* To-do rows: a leading '-' bullet (mirroring the print), a full-width task
+   field, and a remove button. */
+.todo-row { padding: 2px 2px; }
+.todo-line { display: flex; align-items: center; gap: 4px; }
+.todo-row .bullet { color: var(--accent); width: 1ch; text-align: center; }
+.todo-row .task { flex: 1 1 auto; background: var(--entry-bg); }
+/* header rows: bold accent text field + a compact "numbered" toggle */
+.todo-row .task.header-input { font-weight: bold; color: var(--accent); }
+.todo-numbered { color: var(--dim); font-size: 11px; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+
+/* Text-mode textarea fills its panel too, for the same reason. */
+#text-box {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+header { text-align: center; }
+
+h1 {
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: bold;
+  margin: 12px 0 2px;
+  letter-spacing: 0.5px;
+}
+
+.subtitle {
+  color: var(--dim);
+  font-size: 11px;
+  margin: 0 0 14px;
+}
+
+.hidden { display: none !important; }
+
+/* --- shared field rows --- */
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+label { color: var(--fg); white-space: nowrap; }
+label.dim-label { color: var(--dim); font-size: 11px; }
+label.indent { margin-left: 12px; }
+
+input, textarea, select {
+  background: var(--panel-bg);
+  color: var(--fg);
+  border: 1px solid #2f3d22;
+  font-family: var(--font);
+  font-size: 14px;
+  padding: 4px 6px;
+  outline: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+input.grow { flex: 1 1 auto; }
+input.narrow { width: 90px; }
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  display: block;
+}
+
+select {
+  background: var(--panel-bg);
+  cursor: pointer;
+}
+
+/* --- send button --- */
+.send-btn {
+  width: 100%;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: bold;
+  border: none;
+  padding: 9px;
+  margin: 6px 0 2px;
+  cursor: pointer;
+}
+.send-btn:hover { background: var(--accent-hover); }
+.send-btn:disabled { opacity: 0.6; cursor: default; }
+
+.status {
+  color: var(--dim);
+  font-size: 11px;
+  min-height: 16px;
+  margin-bottom: 8px;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.status.error { color: var(--remove-fg); }
+
+/* --- minor buttons (add / import / export / clear) --- */
+.btn-row {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.btn-row.right { justify-content: flex-end; }
+
+.minor-btn {
+  background: var(--minor-bg);
+  color: var(--fg);
+  border: none;
+  font-family: var(--font);
+  font-size: 11px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.minor-btn:hover { background: #35471f; }
+
+/* The "remember this as the default" star, next to a closing/line field. */
+.star-btn {
+  color: var(--accent);
+  padding: 5px 8px;
+  margin-left: 4px;
+  flex: 0 0 auto;
+}
+
+/* --- item tables --- */
+.item-header {
+  display: flex;
+  gap: 4px;
+  color: var(--dim);
+  font-size: 11px;
+  padding: 2px 0;
+}
+.rows {
+  /* The scrollable item list is the growing element inside its panel: it takes
+     the remaining height between the column headers above and the buttons /
+     shipping / totals below, and scrolls internally past that. No max-height
+     cap anymore, so a tall screen shows as many rows as fit. min-height:0 lets
+     it shrink+scroll on short viewports instead of pushing the footer away. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  padding: 2px 0;
+}
+
+.item-row { padding: 2px 2px; }
+.item-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.item-row input { background: var(--entry-bg); }
+
+.subtotal, .mtotal {
+  color: var(--accent);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.remove-btn {
+  background: var(--remove-bg);
+  color: var(--remove-fg);
+  border: none;
+  font-family: var(--font);
+  font-size: 11px;
+  width: 24px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+/* Up/down reorder buttons on each row */
+.move-btn {
+  background: var(--minor-bg);
+  color: var(--fg);
+  border: none;
+  font-family: var(--font);
+  font-size: 10px;
+  width: 20px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.move-btn:hover { background: #35471f; }
+
+/* column widths (ch units line up under the monospace headers) */
+.benco-cols .col-name, .item-row .name  { width: 22ch; }
+.benco-cols .col-qty,  .item-row .qty   { width: 6ch; }
+.benco-cols .col-price,.item-row .price { width: 8ch; }
+.benco-cols .col-sub,  .item-row .subtotal { width: 9ch; }
+.col-x { width: 24px; }
+
+.mouser-cols .col-mfr,   .item-row .mfr    { width: 15ch; }
+.mouser-cols .col-mqty,  .item-row .mqty   { width: 5ch; }
+.mouser-cols .col-mprice,.item-row .mprice { width: 7ch; }
+.mouser-cols .col-tariff,.item-row .tariff { width: 6ch; }
+.mouser-cols .col-mtotal,.item-row .mtotal { width: 8ch; }
+
+.item-row .desc {
+  width: 100%;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+/* --- totals --- */
+.total-row { text-align: right; margin-top: 8px; }
+.total {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: bold;
+}

@@ -1,0 +1,15 @@
+[Unit]
+Description=BENCO receipt printer endpoint
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=micro
+WorkingDirectory=/home/micro/benco-printer
+ExecStart=/home/micro/benco-printer/bin/python3 /home/micro/benco-printer/server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

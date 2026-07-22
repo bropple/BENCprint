@@ -1,0 +1,72 @@
+type        = "digikey_bom"
+label       = "DigiKey BOM"
+order       = 55
+description = "DigiKey order receipt - identical layout and schema to the Mouser BOM, headed by the DIGIKEY banner. DigiKey's export predates the tariff column, so tariff comes through as 0 until a tariff-bearing export shows up."
+
+# Same shared body as mouser_bom (_bom_common.format_bom); only the default
+# title and banner differ.
+renderer = "python:digikey_bom.py"
+
+[[fields]]
+name    = "title"
+label   = "title / order #"
+kind    = "line"
+default = "DIGIKEY ORDER"
+
+[[fields]]
+name     = "items"
+label    = "line items"
+kind     = "items"
+required = true
+totals   = "bom"
+import   = "digikey"
+
+  [[fields.columns]]
+  name  = "mfr_number"
+  label = "MFR #"
+  kind  = "text"
+  width = 16
+
+  [[fields.columns]]
+  name  = "description"
+  label = "description"
+  kind  = "text"
+  width = 26
+
+  [[fields.columns]]
+  name  = "qty"
+  label = "qty"
+  kind  = "number"
+  width = 6
+
+  [[fields.columns]]
+  name  = "price"
+  label = "price"
+  kind  = "money"
+  width = 8
+
+  [[fields.columns]]
+  name  = "tariff"
+  label = "tariff"
+  kind  = "money"
+  width = 8
+
+[[fields]]
+name  = "shipping"
+label = "shipping ($)"
+kind  = "money"
+
+[[fields]]
+name  = "tax"
+label = "tax ($)"
+kind  = "money"
+
+[[fields]]
+name  = "carrier"
+label = "carrier"
+kind  = "line"
+
+[[fields]]
+name  = "closing"
+label = "closing line"
+kind  = "line"

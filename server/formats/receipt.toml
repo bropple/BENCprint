@@ -1,0 +1,55 @@
+type        = "receipt"
+label       = "Receipt"
+order       = 20
+description = "A general-purpose itemized receipt: optional title and message, priced line items, and a SUBTOTAL/TAX/TOTAL breakdown. With no tax it prints a single TOTAL."
+
+# Real per-item arithmetic and a duplicate-name guard, so the bytes come from
+# code rather than a block list. `required` below is a hint for the clients -
+# the renderer raises its own errors (it accepts text OR items, which no single
+# required flag can express).
+renderer = "python:receipt.py"
+
+[[fields]]
+name  = "title"
+label = "title"
+kind  = "line"
+
+[[fields]]
+name  = "text"
+label = "message"
+kind  = "multiline"
+
+[[fields]]
+name   = "items"
+label  = "items"
+kind   = "items"
+totals = "receipt"
+import = "receipt"
+
+  [[fields.columns]]
+  name  = "name"
+  label = "item"
+  kind  = "text"
+  width = 22
+
+  [[fields.columns]]
+  name  = "qty"
+  label = "qty"
+  kind  = "number"
+  width = 6
+
+  [[fields.columns]]
+  name  = "price"
+  label = "price"
+  kind  = "money"
+  width = 8
+
+[[fields]]
+name  = "tax"
+label = "tax ($)"
+kind  = "money"
+
+[[fields]]
+name  = "closing"
+label = "closing line"
+kind  = "line"

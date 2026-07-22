@@ -1,0 +1,14 @@
+type        = "plain"
+label       = "Plain"
+order       = 10
+description = "Wrapped text and nothing else. Also the fallback for an unrecognised type."
+
+[[fields]]
+name     = "text"
+label    = "message"
+kind     = "multiline"
+required = true
+
+[[blocks]]
+kind = "wrapped"
+text = "{text}"

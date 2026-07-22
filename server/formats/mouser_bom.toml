@@ -1,0 +1,72 @@
+type        = "mouser_bom"
+label       = "Mouser BOM"
+order       = 50
+description = "Mouser order receipt, built to match a real invoice number-for-number. The MOUSER banner replaces the default title; a custom title (an order number, say) still prints beneath it."
+
+# Real invoice math - 3-decimal tariff carried to the grand total, round-up-once
+# at ORDER TOTAL - lives in code. Body shared with digikey_bom via _bom_common.
+renderer = "python:mouser_bom.py"
+
+[[fields]]
+name    = "title"
+label   = "title / order #"
+kind    = "line"
+default = "MOUSER ORDER"
+
+[[fields]]
+name     = "items"
+label    = "line items"
+kind     = "items"
+required = true
+totals   = "bom"
+import   = "mouser"
+
+  [[fields.columns]]
+  name  = "mfr_number"
+  label = "MFR #"
+  kind  = "text"
+  width = 16
+
+  [[fields.columns]]
+  name  = "description"
+  label = "description"
+  kind  = "text"
+  width = 26
+
+  [[fields.columns]]
+  name  = "qty"
+  label = "qty"
+  kind  = "number"
+  width = 6
+
+  [[fields.columns]]
+  name  = "price"
+  label = "price"
+  kind  = "money"
+  width = 8
+
+  [[fields.columns]]
+  name  = "tariff"
+  label = "tariff"
+  kind  = "money"
+  width = 8
+
+[[fields]]
+name  = "shipping"
+label = "shipping ($)"
+kind  = "money"
+
+[[fields]]
+name  = "tax"
+label = "tax ($)"
+kind  = "money"
+
+[[fields]]
+name  = "carrier"
+label = "carrier"
+kind  = "line"
+
+[[fields]]
+name  = "closing"
+label = "closing line"
+kind  = "line"

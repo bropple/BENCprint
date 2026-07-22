@@ -1,0 +1,31 @@
+backup/
+
+# --- BENCO templates: private, they live in BENCprint-BENCO-Templates ---
+# Installed into server/formats/ by that repo's install.sh, so they're present
+# and working locally while never being committed here. Anything in the public
+# repo must work without them (the engine skips what isn't installed).
+server/formats/r_triy.toml
+server/formats/r_triy_memo.toml
+server/formats/c_maximus.toml
+server/formats/benco_receipt.toml
+server/formats/benco_receipt.py
+server/formats/benco_todo.toml
+server/formats/benco_todo.py
+server/formats/test_benco_templates.py
+
+# Real distributor order exports (genuine invoices - part numbers, prices,
+# quantities actually purchased). The public suite runs against the synthetic
+# *_sample fixtures instead; the real ones live in the private repo.
+test-data/mouser_real.xls
+test-data/digikey_real.csv
+
+__pycache__/
+*.pyc
+*.pyo
+dist/
+build/
+*.spec
+.venv/
+venv/
+*.egg-info/
+.DS_Store

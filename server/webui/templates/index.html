@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>R. TRIY — Receipt Endpoint</title>
+  <!-- The same R. Triy icon the desktop .exe uses (copied from gui/). If the
+       game sprite it's rendered from ever changes, re-copy both files from
+       gui/ rather than hand-editing them. -->
+  <link rel="icon" href="{{ url_for('webui.static', filename='favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" href="{{ url_for('webui.static', filename='triy_icon_256.png') }}">
+  <link rel="stylesheet" href="{{ url_for('webui.static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>BENCO RECEIPT PRINTER ENDPOINT</h1>
+      <p class="subtitle">unauthorized, functional, filed regardless</p>
+    </header>
+
+    <div class="field-row">
+      <label for="endpoint">endpoint:</label>
+      <input id="endpoint" type="text" class="grow">
+    </div>
+
+    <!-- Options come from the server's installed formats (server/formats/), so a
+         dropped-in template appears here with no change to this file. The
+         fallback list is only used if the engine couldn't be read at all. -->
+    <div class="field-row">
+      <label for="type">format:</label>
+      <select id="type">
+        {% for f in formats %}
+        <option value="{{ f.type }}">{{ f.label }}</option>
+        {% else %}
+        <option value="plain">Plain</option>
+        <option value="receipt">Receipt</option>
+        <option value="todo">To-Do List</option>
+        <option value="mouser_bom">Mouser BOM</option>
+        <option value="digikey_bom">DigiKey BOM</option>
+        {% endfor %}
+      </select>
+      <button id="refresh-formats" class="minor-btn" title="re-read the server's format list">refresh</button>
+    </div>
+
+    <button id="send" class="send-btn">SEND TO PRINTER</button>
+    <div id="status" class="status"></div>
+
+    <!-- Subject (R. Triy Memo only) -->
+    <div id="subject-panel" class="panel hidden">
+      <div class="field-row">
+        <label for="subject">subject (optional):</label>
+        <input id="subject" type="text" class="grow">
+      </div>
+    </div>
+
+    <!-- Text mode (R. Triy / Memo / C. Maximus / Plain) -->
+    <div id="text-panel" class="panel">
+      <textarea id="text-box" rows="14" spellcheck="true"></textarea>
+      <div class="btn-row right">
+        <button id="clear-text" class="minor-btn">Clear field</button>
+      </div>
+    </div>
+
+    <!-- BENCO Receipt -->
+    <div id="receipt-panel" class="panel hidden">
+      <div class="field-row">
+        <label for="benco-title">title:</label>
+        <input id="benco-title" type="text" class="grow" value="BENCO HOLDINGS">
+      </div>
+
+      <div class="item-header benco-cols">
+        <span class="col-name">item</span>
+        <span class="col-qty">qty</span>
+        <span class="col-price">price</span>
+        <span class="col-sub">subtotal</span>
+        <span class="col-x"></span>
+      </div>
+      <div id="benco-rows" class="rows"></div>
+
+      <div class="btn-row">
+        <button id="benco-add" class="minor-btn">+ Add Item</button>
+        <button id="benco-import" class="minor-btn excel-only">Import from Excel...</button>
+        <button id="benco-export" class="minor-btn excel-only">Export to Excel...</button>
+      </div>
+
+      <label class="dim-label" for="benco-note">message (optional):</label>
+      <textarea id="benco-note" rows="3"></textarea>
+
+      <div class="field-row">
+        <label for="benco-closing" class="dim-label">closing line:</label>
+        <input id="benco-closing" type="text" class="grow">
+        <button id="benco-closing-star" class="minor-btn star-btn" type="button">★</button>
+      </div>
+
+      <div class="field-row">
+        <label for="benco-tax" class="dim-label">sales tax (optional, manual):</label>
+        <input id="benco-tax" type="text" class="narrow">
+      </div>
+
+      <div class="total-row"><span id="benco-total" class="total">TOTAL: $0.00</span></div>
+    </div>
+
+    <!-- Mouser BOM -->
+    <div id="mouser-panel" class="panel hidden">
+      <div class="field-row">
+        <label for="mouser-title">title:</label>
+        <input id="mouser-title" type="text" class="grow" value="MOUSER ORDER">
+      </div>
+
+      <div class="item-header mouser-cols">
+        <span class="col-mfr">mfr #</span>
+        <span class="col-mqty">qty</span>
+        <span class="col-mprice">price</span>
+        <span class="col-tariff">tariff</span>
+        <span class="col-mtotal">total</span>
+        <span class="col-x"></span>
+      </div>
+      <div id="mouser-rows" class="rows"></div>
+
+      <div class="btn-row">
+        <button id="mouser-add" class="minor-btn">+ Add Item</button>
+        <button id="mouser-import" class="minor-btn excel-only">Import Mouser Order...</button>
+        <button id="mouser-export" class="minor-btn excel-only">Export to Excel...</button>
+      </div>
+
+      <div class="field-row">
+        <label for="mouser-shipping" class="dim-label">shipping (optional, manual):</label>
+        <input id="mouser-shipping" type="text" class="narrow">
+        <label for="mouser-tax" class="dim-label indent">tax:</label>
+        <input id="mouser-tax" type="text" class="narrow">
+        <label for="mouser-carrier" class="dim-label indent">carrier:</label>
+        <input id="mouser-carrier" type="text" class="narrow">
+      </div>
+
+      <div class="field-row">
+        <label for="mouser-closing" class="dim-label">closing line:</label>
+        <input id="mouser-closing" type="text" class="grow">
+        <button id="mouser-closing-star" class="minor-btn star-btn" type="button">★</button>
+      </div>
+
+      <div class="total-row"><span id="mouser-total" class="total">ORDER TOTAL: $0.00</span></div>
+    </div>
+
+    <!-- DigiKey BOM (intentional mirror of the Mouser panel - same schema) -->
+    <div id="digikey-panel" class="panel hidden">
+      <div class="field-row">
+        <label for="digikey-title">title:</label>
+        <input id="digikey-title" type="text" class="grow" value="DIGIKEY ORDER">
+      </div>
+
+      <div class="item-header mouser-cols">
+        <span class="col-mfr">mfr #</span>
+        <span class="col-mqty">qty</span>
+        <span class="col-mprice">price</span>
+        <span class="col-tariff">tariff</span>
+        <span class="col-mtotal">total</span>
+        <span class="col-x"></span>
+      </div>
+      <div id="digikey-rows" class="rows"></div>
+
+      <div class="btn-row">
+        <button id="digikey-add" class="minor-btn">+ Add Item</button>
+        <button id="digikey-import" class="minor-btn excel-only">Import DigiKey Order...</button>
+        <button id="digikey-export" class="minor-btn excel-only">Export to Excel...</button>
+      </div>
+
+      <div class="field-row">
+        <label for="digikey-shipping" class="dim-label">shipping (optional, manual):</label>
+        <input id="digikey-shipping" type="text" class="narrow">
+        <label for="digikey-tax" class="dim-label indent">tax:</label>
+        <input id="digikey-tax" type="text" class="narrow">
+        <label for="digikey-carrier" class="dim-label indent">carrier:</label>
+        <input id="digikey-carrier" type="text" class="narrow">
+      </div>
+
+      <div class="field-row">
+        <label for="digikey-closing" class="dim-label">closing line:</label>
+        <input id="digikey-closing" type="text" class="grow">
+        <button id="digikey-closing-star" class="minor-btn star-btn" type="button">★</button>
+      </div>
+
+      <div class="total-row"><span id="digikey-total" class="total">ORDER TOTAL: $0.00</span></div>
+    </div>
+
+    <!-- Any format WITHOUT a hand-built panel above: built at runtime from the
+         field list GET /formats declares for it. This is what a template
+         dropped into server/formats/ gets. -->
+    <div id="dynamic-panel" class="panel hidden"></div>
+
+    <!-- BENCO To-Do -->
+    <div id="todo-panel" class="panel hidden">
+      <div class="field-row">
+        <label for="todo-title">title:</label>
+        <input id="todo-title" type="text" class="grow" value="To-Do List">
+      </div>
+      <label class="dim-label">to-do items (one task per row; bullets added on print):</label>
+      <div id="todo-rows" class="rows"></div>
+      <div class="btn-row">
+        <button id="todo-add" class="minor-btn">+ Add Item</button>
+        <button id="todo-add-header" class="minor-btn">+ Add Header</button>
+        <button id="todo-import" class="minor-btn excel-only">Import To-Do...</button>
+        <button id="todo-export" class="minor-btn excel-only">Export to Excel...</button>
+      </div>
+      <div class="field-row">
+        <label for="todo-closing" class="dim-label">closing line:</label>
+        <input id="todo-closing" type="text" class="grow">
+        <button id="todo-closing-star" class="minor-btn star-btn" type="button">★</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept=".csv,.xlsx,.xls" hidden>
+  <script>window.EXCEL_AVAILABLE = {{ 'true' if excel_available else 'false' }};</script>
+  <script src="{{ url_for('webui.static', filename='app.js') }}"></script>
+</body>
+</html>
