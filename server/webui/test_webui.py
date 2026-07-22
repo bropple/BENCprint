@@ -236,5 +236,28 @@ finally:
 body = client.get('/').get_data(as_text=True)
 assert_('zz_webui_probe' not in body, 'removing the template file removes it from the picker again')
 
+# A BROKEN template dropped in is skipped and reported via GET /formats' errors
+# array (which the frontend shows in the status line), while the good formats
+# still load and still print. It must NOT take the page or the print API down.
+BROKEN = os.path.join(formats_engine.FORMATS_DIR, 'zz_broken_probe.toml')
+with open(BROKEN, 'w', encoding='utf-8') as f:
+    f.write('type = "zz_broken_probe"\nthis is not valid toml [[[\n')
+try:
+    data = client.get('/formats').get_json()
+    types = [f['type'] for f in data['formats']]
+    assert_('plain' in types and 'receipt' in types,
+            'the good formats still load with a broken template present')
+    assert_('zz_broken_probe' not in types,
+            'the broken template does NOT appear as a usable format')
+    assert_(any(e['file'] == 'zz_broken_probe.toml' for e in data['errors']),
+            "GET /formats reports the broken template under 'errors', so the UI can say why")
+    assert_(client.get('/').status_code == 200,
+            'the page still renders with a broken template present')
+    mock_ser.reset_mock()
+    resp = client.post('/print', json={'type': 'plain', 'text': 'unaffected'})
+    assert_(resp.status_code == 200, 'a good print still works while a broken template sits in the dir')
+finally:
+    os.remove(BROKEN)
+
 print('\n' + ('ALL WEB UI TESTS PASSED' if failures == 0 else str(failures) + ' TEST(S) FAILED'))
 sys.exit(0 if failures == 0 else 1)

@@ -218,6 +218,53 @@ finally:
 
 
 # --------------------------------------------------------------------------
+# 20b-20e. An EMPTY formats directory - no templates installed at all.
+# Nothing should crash: the list is just empty, and a print gives a clear 400.
+# --------------------------------------------------------------------------
+empty = tempfile.mkdtemp(prefix='bencprint-empty-')
+try:
+    use_dir(empty)
+    assert_(formats_engine.get_formats() == {}, 'an empty formats dir yields no formats, not a crash')
+    assert_(formats_engine.errors() == [], 'an empty dir reports no errors either - it is empty, not broken')
+    assert_(formats_engine.manifests() == [], 'GET /formats would serve an empty list')
+    try:
+        formats_engine.render({'type': 'plain', 'text': 'hi'})
+        assert_(False, 'rendering with no formats installed should raise, not crash')
+    except FormatError as e:
+        assert_('no printable formats' in str(e),
+                'with nothing installed, a print raises a clear FormatError (surfaces as a 400)')
+finally:
+    shutil.rmtree(empty, ignore_errors=True)
+    use_dir(REAL_DIR)
+
+
+# --------------------------------------------------------------------------
+# 20f. A broken template dropped in beside good ones: the good ones still load
+# and print, the broken one is skipped and REPORTED (so GET /formats can show
+# why), and an unknown/broken type still falls back to plain.
+# --------------------------------------------------------------------------
+mixed = tempfile.mkdtemp(prefix='bencprint-mixed-')
+try:
+    write(mixed, 'plain.toml', 'type = "plain"\n[[fields]]\nname = "text"\nkind = "multiline"\nrequired = true\n'
+                               '[[blocks]]\nkind = "wrapped"\ntext = "{text}"\n')
+    write(mixed, 'good.toml', 'type = "good"\n[[fields]]\nname = "text"\nkind = "multiline"\n'
+                              '[[blocks]]\nkind = "wrapped"\ntext = "{text}"\n')
+    write(mixed, 'bad.toml', 'type = "bad"\nnot valid toml [[[\n')
+    use_dir(mixed)
+    assert_(set(formats_engine.get_formats()) == {'plain', 'good'},
+            'the good templates load even with a broken one present')
+    assert_(any(e['file'] == 'bad.toml' for e in formats_engine.errors()),
+            'the broken template is reported (so GET /formats surfaces it)')
+    assert_(b'still fine' in formats_engine.render({'type': 'good', 'text': 'still fine'}),
+            'a good template still prints while a broken one sits beside it')
+    assert_(formats_engine.render({'type': 'bad', 'text': 'x'}) == formats_engine.render({'type': 'plain', 'text': 'x'}),
+            'an unknown/broken type still falls back to plain (which is always installed)')
+finally:
+    shutil.rmtree(mixed, ignore_errors=True)
+    use_dir(REAL_DIR)
+
+
+# --------------------------------------------------------------------------
 # 21-24. Block vocabulary details, checked against the real templates
 # --------------------------------------------------------------------------
 tmp2 = tempfile.mkdtemp(prefix='bencprint-blocks-')
