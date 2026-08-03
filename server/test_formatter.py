@@ -689,5 +689,27 @@ assert_(format_todo({'items': [{'text': 'BENCH', 'header': True, 'numbered': Tru
             'Reflow U3']}),
         'omitting the new flags is identical to setting them false (old payloads unaffected)')
 
+# 103. Top-level checklist/numbered flag styles the LEADING (header-less)
+# section, so a flat checklist with no sections prints as boxes/numbers.
+flat_boxes = _clean(format_todo({'checklist': True, 'items': ['Milk', 'Eggs']}))
+assert_(b'[ ] Milk' in flat_boxes and b'[ ] Eggs' in flat_boxes,
+        'a top-level checklist:true styles header-less tasks as [ ] boxes')
+flat_num = _clean(format_todo({'numbered': True, 'items': ['First', 'Second']}))
+assert_(b'1. First' in flat_num and b'2. Second' in flat_num,
+        'a top-level numbered:true numbers header-less tasks, counting from 1')
+# checklist wins over numbered at the top level too (same as on a header).
+flat_both = _clean(format_todo({'checklist': True, 'numbered': True, 'items': ['X']}))
+assert_(b'[ ] X' in flat_both and b'1. X' not in flat_both,
+        'top-level checklist wins over numbered when both are set')
+# The leading flag only styles the leading section; a later header still takes over.
+lead_then_header = _clean(format_todo({'checklist': True, 'items': [
+    'boxed lead task',
+    {'text': 'PLAIN SECTION', 'header': True}, 'dashed task']}))
+assert_(b'[ ] boxed lead task' in lead_then_header and b'- dashed task' in lead_then_header,
+        'a header after leading-checklist tasks resets to its own (dash) style')
+# 104. Backward compatibility: no top-level flag == the old dash behavior.
+assert_(format_todo({'items': ['a', 'b']}) == format_todo({'checklist': False, 'numbered': False, 'items': ['a', 'b']}),
+        'omitting the top-level flags is identical to setting them false')
+
 print('\n' + ('ALL FORMATTER TESTS PASSED (v25 - public templates)' if failures == 0 else str(failures) + ' TEST(S) FAILED'))
 exit(0 if failures == 0 else 1)

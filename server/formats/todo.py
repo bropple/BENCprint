@@ -40,7 +40,11 @@ def format(payload):
         both clients make the two mutually exclusive.)
 
     Numbering resets at each header; tasks before any header get plain dashes,
-    since there's no header to carry a style."""
+    UNLESS the payload sets a top-level `checklist: true` or `numbered: true` -
+    that styles the leading (header-less) section, so a flat checklist with no
+    sections (`[ ] milk`, `[ ] eggs`) prints as boxes. Omitting both keeps the
+    old behavior (dashes), so payloads written before this print byte-identically.
+    A section header still overrides the leading style from that header on."""
     raw_items = payload.get('items', [])
     title = str(payload.get('title', 'To-Do List')).strip() or 'To-Do List'
 
@@ -66,8 +70,11 @@ def format(payload):
     out += ALIGN_LEFT
     out += divider()
 
-    numbered_section = False   # tasks before the first header use dashes
-    checklist_section = False
+    # The leading (header-less) section is dashes by default, but a top-level
+    # flag lets a section-less checklist print as boxes/numbers. checklist wins
+    # over numbered, exactly as it does on a header (they're one setting).
+    checklist_section = bool(payload.get('checklist'))
+    numbered_section = bool(payload.get('numbered')) and not checklist_section
     task_indent = ''           # set when a header carries its own checkbox
     counter = 0
     for i, e in enumerate(entries):

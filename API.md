@@ -116,9 +116,13 @@ two take exactly the same fields as `receipt` and `todo`.
 
   `checklist` and `numbered` are the same setting (the section's task bullet)
   spelled two ways — set both and `checklist` wins. `checkbox` is independent of
-  both. Tasks before any header always use the `- ` dash, since there's no header
-  to carry a style. Omitting all three is identical to setting them false, so
-  payloads written before these existed print exactly as they always did.
+  both. Tasks before any header use the `- ` dash by default — **unless** the
+  payload sets a top-level `"checklist": true` or `"numbered": true`, which
+  styles that leading (header-less) section. That's how a flat checklist with no
+  sections prints as boxes: `{"type": "todo", "checklist": true, "items": ["milk", "eggs"]}`.
+  A later header still takes over from that header on. Omitting all of these is
+  identical to setting them false, so payloads written before they existed print
+  exactly as they always did.
 
   ```json
   {"type": "todo", "items": [
@@ -294,4 +298,7 @@ above for simplicity.)
   file in `server/formats/` and it's live on the next request.
 - The exact payload the GUI builds (a reference implementation of these schemas):
   `gui/printer_logic.py` → `build_payload()`.
+- **Making checklists from plain text (or freeform prose):** `tools/text2checklist.py`
+  turns a markdown-ish checklist — or, with `--llm`, a brain-dump run through a
+  local Ollama model — into a `todo` payload and prints it. See `tools/README.md`.
 - Deploy / restart the server: `server/CLAUDE.md`'s Deploying section.

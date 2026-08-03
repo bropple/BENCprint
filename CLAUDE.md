@@ -9,6 +9,7 @@ server/     Runs on the Orange Pi. Flask + format engine + systemd service. Also
   formats/  Every printable format, one file each. Drop-in and hot-reloaded — see server/formats/WRITING-TEMPLATES.md.
             Public formats only: plain, receipt, todo, mouser_bom, digikey_bom.
 gui/        Desktop client (Windows/.exe or Linux). Tkinter app + Excel import/export. See gui/CLAUDE.md.
+tools/      Standalone HTTP clients (import nothing from server/ or gui/). text2checklist.py: plain text or freeform prose (via a local Ollama model) -> a printed `todo` list. See tools/README.md.
 test-data/  Synthetic distributor fixtures (real column names, invented parts) shared by both sides' test suites.
 backup/     Local snapshots taken before large refactors. Gitignored, never deployed.
 ```
